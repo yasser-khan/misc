@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>পাখি না ড্রোন?</title>
+<meta name="claude:search" content="রাডারে পাখি আর ড্রোনের মাইক্রো-ডপলার পার্থক্য দেখানো একটি বাংলা অ্যানিমেশন। পাশাপাশি দুটি স্কোপে একটি পাখি বা পাখির ঝাঁক এবং একটি কোয়াডকপ্টার বা ফিক্সড-উইং ড্রোন উড়ছে, নিচে চলমান স্পেকট্রোগ্রাম; বোতাম দিয়ে রাডার ব্যান্ড (L, S, C, X, K), সময়ের মাপ ও লক্ষ্যবস্তু বদলানো যায়। সঙ্গে বাংলাদেশের নজরদারি রাডারের ব্যান্ড, দুই পক্ষের বক্তব্য ও সূত্র। Bird versus drone radar micro-Doppler explainer in Bangla.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,700..800&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+/* VOICE work: a Bangla engineering explainer tied to a news event, neutral on the dispute
+   IDEA a two-channel radar bench: two scopes side by side under one set of settings
+   PICTURE each target animated above its own live micro-Doppler spectrogram
+   COLOUR white ground, black ink, cobalt for the bird, vermilion for the drone, magma scope
+   TYPE Anek Bangla 800 (narrowed) + Noto Sans Bengali
+   LAYOUT laptop: title, control strip, two scope columns, then the news and radar context; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#151311,#f3eee9);--mut:light-dark(#5e5954,#aaa39c);--rule:light-dark(#e4e0dc,#302823);--pan:light-dark(#f4f2f0,#1d1613);--ver:light-dark(#df3f1a,#ff6a3d);--cob:light-dark(#1b55d4,#7ea5ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin-inline:auto}
+h1,h2,h3{font-family:"Anek Bangla","Noto Sans Bengali",sans-serif;font-weight:800;font-stretch:88%;line-height:1.2;margin:0}
+.fig{position:relative}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+a{color:inherit;text-underline-offset:3px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ver);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hd">
+<style>
+.hd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 48px;align-items:end;padding-bottom:14px}
+.hd h1{font-size:clamp(32px,4vw,48px);text-wrap:balance}
+.hd p{margin:0;color:var(--mut);max-width:64ch}
+@media(max-width:860px){.hd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<h1>পাখি, না ড্রোন? প্রতিধ্বনির শক্তি এক, মাইক্রো-ডপলার আলাদা</h1>
+<p>৭ ডিসেম্বর আইএসপিআর জানায়, পশ্চিম ও উত্তর-পশ্চিম সীমান্ত দিয়ে ঢোকা নয়টি উড়ন্ত বস্তু বিমানবাহিনীর রাডারে ধরা পড়েছে এবং গতি, উচ্চতা, উৎস ও গতিপথ দেখে সেগুলোকে ভারতীয় ড্রোন বলে মূল্যায়ন করা হয়েছে। ভারত বলছে, তাদের কোনো ড্রোন ওড়েনি; বস্তুগুলো সম্ভবত পরিযায়ী (অতিথি) পাখি। নিচের দুটি স্কোপে একই রাডার একটি পাখি আর একটি ড্রোনকে দেখছে: পার্থক্য লুকিয়ে আছে ডানার ঝাপটা আর পাখার ঘূর্ণনে।</p>
+</header>
+
+<section class="band ctl" aria-label="সিমুলেশনের নিয়ন্ত্রণ">
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding-block:10px;border-block:1px solid var(--rule)}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp>span{font-size:14px;color:var(--mut)}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{font:600 14px/1 "Noto Sans Bengali",system-ui,sans-serif;padding:0 11px;min-height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button:hover{background:var(--pan)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+#play{font:600 15px/1 "Noto Sans Bengali",system-ui,sans-serif;min-height:44px;min-width:88px;padding:0 16px;border-radius:8px;border:0;background:var(--ver);color:#fff;cursor:pointer;margin-left:auto}
+.hint{flex-basis:100%;margin:0;font-size:14px;color:var(--mut)}
+@media(max-width:600px){#play{margin-left:0}}
+</style>
+<div class="grp"><span>রাডার ব্যান্ড (গিগাহার্জ)</span><div class="seg" data-k="band"><button data-v="L" aria-pressed="false">L ১.৩</button><button data-v="S" aria-pressed="false">S ৩.১</button><button data-v="C" aria-pressed="false">C ৫.৫</button><button data-v="X" aria-pressed="true">X ১০</button><button data-v="K" aria-pressed="false">K ২৪</button></div></div>
+<div class="grp"><span>সময়ের মাপ</span><div class="seg" data-k="view"><button data-v="wing" aria-pressed="true">ডানার ঝাপটা, ২ সে.</button><button data-v="blade" aria-pressed="false">পাখার ঝলক, ৮০ মিলিসে.</button></div></div>
+<div class="grp"><span>পাখি</span><div class="seg" data-k="bird"><button data-v="one" aria-pressed="true">একটি</button><button data-v="flock" aria-pressed="false">ঝাঁক</button><button data-v="soar" aria-pressed="false">ভেসে চলা</button></div></div>
+<div class="grp"><span>ড্রোন</span><div class="seg" data-k="drone"><button data-v="hover" aria-pressed="true">কোয়াড, স্থির</button><button data-v="cruise" aria-pressed="false">কোয়াড, চলমান</button><button data-v="fixed" aria-pressed="false">ফিক্সড-উইং</button></div></div>
+<label class="chk"><input type="checkbox" id="common"> দুই স্কোপে একই বেগ-মাপ</label>
+<button id="play" type="button">থামান</button>
+<p class="hint">বিমানবাহিনীর দূরপাল্লার নজরদারি রাডার চলে L ও S ব্যান্ডে। ব্যান্ড বদলে দেখুন, নিচু ব্যান্ডে ডানার সংকেত কীভাবে মিলিয়ে যায়।</p>
+</section>
+
+<main class="band sc">
+<style>
+.sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;padding-top:18px;padding-bottom:8px}
+.col h2{font-size:34px;display:flex;align-items:center;gap:10px}
+.col h2 i{width:14px;height:14px;border-radius:3px;background:var(--c)}
+.ro{display:flex;flex-wrap:wrap;gap:0 16px;margin:6px 0 10px;font-size:14px;color:var(--mut);min-height:48px;align-content:flex-start}
+.ro b{color:var(--ink);font-weight:600;white-space:nowrap}
+.scene{height:180px;background:var(--pan);border-radius:10px 10px 0 0}
+.spec{height:290px;background:var(--pan);border-radius:0 0 10px 10px}
+.cap{font-size:14px;color:var(--mut);margin:8px 0 0}
+@media(max-width:860px){.sc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.scene{height:170px}.spec{height:260px}}
+</style>
+<article class="col" style="--c:var(--cob)">
+<h2><i></i>পাখি</h2>
+<p class="ro" id="roB"></p>
+<div class="fig scene"><canvas id="scB" role="img" aria-label="ডানা ঝাপটানো পাখি ও রাডারের দৃষ্টিরেখা"></canvas></div>
+<div class="fig spec"><canvas id="spB" role="img" aria-label="পাখির চলমান মাইক্রো-ডপলার স্পেকট্রোগ্রাম"></canvas></div>
+<p class="cap" id="cpB"></p>
+</article>
+<article class="col" style="--c:var(--ver)">
+<h2><i></i>ড্রোন</h2>
+<p class="ro" id="roD"></p>
+<div class="fig scene"><canvas id="scD" role="img" aria-label="ঘূর্ণায়মান পাখাসহ ড্রোন ও রাডারের দৃষ্টিরেখা"></canvas></div>
+<div class="fig spec"><canvas id="spD" role="img" aria-label="ড্রোনের চলমান মাইক্রো-ডপলার স্পেকট্রোগ্রাম"></canvas></div>
+<p class="cap" id="cpD"></p>
+</article>
+</main>
+<p class="band" style="padding-block:0 8px;font-size:14px;color:var(--mut)">এটি সিমুলেশন, মাপা তথ্য নয়: ৩০° উচ্চতা-কোণ থেকে দেখা বিন্দু ও রেখা-প্রতিফলক, হ্যান উইন্ডোসহ স্বল্প-সময় ফুরিয়ার রূপান্তর; রং দেখায় সবচেয়ে জোরালো প্রতিফলনের নিচে ৫৫ ডেসিবেল পর্যন্ত। প্রতিফলনের মাত্রা উদাহরণমাত্র, মাপা ক্রস-সেকশন নয়, এবং সব ব্যান্ডে একই ধরা হয়েছে।</p>
+
+<section class="band nw">
+<style>
+.nw{margin-top:16px;border-top:1px solid var(--rule)}
+.nw h2,.rr h2,.rd h2{font-size:32px;margin-bottom:14px;text-wrap:balance}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px}
+.three h3{font-size:21px;margin-bottom:6px}
+.three p{margin:0}
+.three div:nth-child(1) h3{color:var(--cob)}.three div:nth-child(2) h3{color:var(--ver)}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<h2>৭ ডিসেম্বরের ঘটনা: কে কী বলছে</h2>
+<div class="three">
+<div><h3>বাংলাদেশ: আইএসপিআর, ৭ ডিসেম্বর</h3><p>সকাল থেকে দুপুরের মধ্যে বিমানবাহিনীর রাডারে পশ্চিম ও উত্তর-পশ্চিম দিক থেকে আসা নয়টি উড়ন্ত বস্তু ধরা পড়ে। গতি, উচ্চতা, উৎস ও গতিপথ বিশ্লেষণ করে সেগুলোকে ভারতীয় ইউএভি বলে মূল্যায়ন করা হয়। প্রতিরোধমূলক ব্যবস্থা নেওয়ার পর সেগুলো আকাশসীমা ছেড়ে যায়। ৮ ডিসেম্বর ঢাকা ভারতের ভারপ্রাপ্ত হাইকমিশনারকে পররাষ্ট্র মন্ত্রণালয়ে তলব করে।</p></div>
+<div><h3>ভারত: পররাষ্ট্র মন্ত্রণালয়, ৮ ডিসেম্বর</h3><p>মুখপাত্র রণধীর জয়সওয়াল বলেন, ভারতীয় বিমানবাহিনী বা সেনাবাহিনী বাংলাদেশ সীমান্তে কোনো ইউএভি ওড়ায়নি। ভারত অভিযোগটিকে ভুল বলেছে এবং জানিয়েছে, বস্তুগুলো সম্ভবত পরিযায়ী পাখি।</p></div>
+<div><h3>যা প্রকাশিত হয়নি</h3><p>কোন রাডার বস্তুগুলো ধরেছে, তাদের গতি ও উচ্চতা কত ছিল, কিংবা কোনো মাইক্রো-ডপলার, ছবি বা ভিডিও প্রমাণ আছে কি না, প্রকাশিত বিবৃতিতে তা নেই। তাই কোনো পক্ষের দাবি স্বাধীনভাবে যাচাই হয়নি। এই পাতা কোনো পক্ষের পক্ষে রায় দেয় না; কেবল দেখায়, কোন তথ্য থাকলে প্রশ্নটির মীমাংসা সম্ভব।</p></div>
+</div>
+</section>
+
+<section class="band rr">
+<style>
+.rr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 56px;border-top:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule)}
+thead th{font-weight:600;border-bottom:2px solid var(--ink)}
+tbody th{font-weight:600}
+.nb{white-space:nowrap}
+.note{font-size:15px;color:var(--mut);margin:14px 0 0}
+.lst{margin:0;padding:0 0 0 1.2em;display:grid;gap:10px}
+.lst b{font-weight:600}
+@media(max-width:860px){.rr{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack th,.stack td{border:0;padding:2px 0;width:auto}.stack td::before{content:attr(data-l) ": ";font-weight:600;color:var(--mut)}}
+</style>
+<div>
+<h2>বাংলাদেশের রাডার ও ড্রোন-প্রতিরোধ কোন ব্যান্ডে</h2>
+<table class="stack">
+<thead><tr><th>যন্ত্র</th><th>ব্যবহারকারী</th><th>ব্যান্ড</th><th>কাজ</th></tr></thead>
+<tbody>
+<tr><th>সেলেক্স RAT-31DL</th><td data-l="ব্যবহারকারী">বিমানবাহিনী, ২০১৯ থেকে</td><td data-l="ব্যান্ড" class="nb">L, ১–২ গিগাহার্জ</td><td data-l="কাজ">দূরপাল্লার নজরদারি; মিনিটে ৬ পাক</td></tr>
+<tr><th>থ্যালেস GM403M</th><td data-l="ব্যবহারকারী">বিমানবাহিনী, ২টি</td><td data-l="ব্যান্ড" class="nb">S, ২.৯–৩.৩ গিগাহার্জ</td><td data-l="কাজ">দূরপাল্লার নজরদারি; GM400 পরিবার, মিনিটে ১০ পাক</td></tr>
+<tr><th>থ্যালেস GM400</th><td data-l="ব্যবহারকারী">সেনাবাহিনী, ২০২২ সালের শেষে ২টি</td><td data-l="ব্যান্ড" class="nb">S</td><td data-l="কাজ">দূরপাল্লার আকাশ প্রতিরক্ষা রাডার</td></tr>
+<tr><th>লিওনার্দো ক্রোনোস ল্যান্ড</th><td data-l="ব্যবহারকারী">বিমানবাহিনী, ক্রয়াদেশ</td><td data-l="ব্যান্ড" class="nb">C</td><td data-l="কাজ">নজরদারি; স্বল্পপাল্লার প্রতিরক্ষা নিয়ন্ত্রণ</td></tr>
+<tr><th>ইলতের J350</th><td data-l="ব্যবহারকারী">সেনাবাহিনী, ২০২৫</td><td data-l="ব্যান্ড">রাডার ও বেতার সংকেত; ব্যান্ড অপ্রকাশিত</td><td data-l="কাজ">ছোট ও মাঝারি ড্রোন শনাক্ত ও নিষ্ক্রিয় করা</td></tr>
+<tr><th>হাতে বহনযোগ্য অ্যান্টি-ড্রোন, ১০টি</th><td data-l="ব্যবহারকারী">বিজিবি</td><td data-l="ব্যান্ড">অপ্রকাশিত</td><td data-l="কাজ">কাছের ড্রোন প্রতিরোধ; সঙ্গে ভারত সীমান্তে ১৪৫টি থার্মাল ও নাইট-ভিশন যন্ত্র</td></tr>
+</tbody>
+</table>
+<p class="note" id="scan"></p>
+</div>
+<div>
+<h2>কোন তথ্যে প্রশ্নের মীমাংসা হতো</h2>
+<ol class="lst">
+<li><b>উঁচু ব্যান্ডের ট্র্যাকিং রাডারে মাইক্রো-ডপলার।</b> দেহরেখার দুপাশে কয়েক দশ মি/সে চওড়া প্রতিসম ব্যান্ড থাকলে ঘূর্ণায়মান পাখা, অর্থাৎ ড্রোন; কয়েক মি/সে-র ধীর ঢেউ থাকলে পাখি। ওপরের স্কোপ দুটি ঠিক এটাই দেখায়।</li>
+<li><b>বেতার সংকেত।</b> দূর-নিয়ন্ত্রিত ড্রোন সাধারণত নিয়ন্ত্রণ বা ভিডিও সংযোগে বেতার তরঙ্গ ছড়ায়, পাখি ছড়ায় না। তবে আগে থেকে ঠিক করা পথে চলা স্বয়ংক্রিয় ড্রোন নীরবও থাকতে পারে।</li>
+<li><b>ক্যামেরা বা থার্মাল ছবি।</b> বস্তুগুলো সীমান্তের থার্মাল যন্ত্রের আওতায় এলে সরাসরি দেখা যেত।</li>
+<li><b>উড়ার ধরন।</b> পাখির ঝাঁক প্রায়ই বাতাস আর মৌসুমি পথ ধরে চলে, ছড়িয়ে যায় আবার জোড়া লাগে; ড্রোন প্রায়ই নির্দিষ্ট উচ্চতায় সোজা পথে যায়, তারপর ঘুরে ফিরে আসে। এই তথ্য রাডারের ট্র্যাকেই থাকে, কিন্তু প্রকাশ করা হয়নি।</li>
+</ol>
+</div>
+</section>
+
+<section class="band rd">
+<style>
+.rd{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 56px;border-top:1px solid var(--rule)}
+thead th.b{color:var(--cob)}thead th.d{color:var(--ver)}
+.rd tbody th{width:22%}
+.eq{margin:0;padding:0 0 0 1.2em;display:grid;gap:14px}
+.eq b{display:block}
+.m{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic;white-space:nowrap}
+@media(max-width:860px){.rd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div>
+<h2>দুই স্পেকট্রোগ্রামে কী খুঁজবেন</h2>
+<table class="stack">
+<thead><tr><th>বৈশিষ্ট্য</th><th class="b">পাখি</th><th class="d">ড্রোন</th></tr></thead>
+<tbody>
+<tr><th>চলমান অংশ</th><td data-l="পাখি">দুটি ডানা, কাঁধ ও কনুইয়ে ভাঁজ হয়</td><td data-l="ড্রোন">ঘূর্ণায়মান পাখা: কোয়াডে চারটি রোটর, ফিক্সড-উইংয়ে একটি প্রপেলার</td></tr>
+<tr><th>পুনরাবৃত্তির হার</th><td data-l="পাখি">সাধারণত সেকেন্ডে প্রায় ২ থেকে ১৫ বার ঝাপটা</td><td data-l="ড্রোন">সেকেন্ডে প্রায় ৮০ থেকে ১৭০ পাক (মিনিটে ৫,০০০ থেকে ১০,০০০)</td></tr>
+<tr><th>ডপলার বিস্তার</th><td data-l="পাখি">দেহরেখার দুপাশে কয়েক মি/সে</td><td data-l="ড্রোন">পাখার ডগার গতি পর্যন্ত, কয়েক দশ মি/সে</td></tr>
+<tr><th>আকৃতি</th><td data-l="পাখি">ধীর, অসম ঢেউ: নামা আর ওঠার ঝাপটা আলাদা</td><td data-l="ড্রোন">প্রতিসম ব্যান্ড: ছোট উইন্ডোতে খাড়া ঝলক, লম্বা উইন্ডোতে হার্ম রেখার চিরুনি</td></tr>
+<tr><th>দেহরেখা</th><td data-l="পাখি">উড়ার গতির সাথে চলে, বাঁক নিলে বা ভেসে চললে বদলায়</td><td data-l="ড্রোন">স্থির; এক জায়গায় ভাসলে শূন্যের কাছে</td></tr>
+<tr><th>ঝাঁক</th><td data-l="পাখি">অনেক পাখি এক রাডার-সেলে থাকলে ঢেউ মিশে ঝাপসা হয়, তবু সরু থাকে</td><td data-l="ড্রোন">কয়েকটি ড্রোন মিশলেও প্রতিটির পাখার চওড়া ব্যান্ড থাকে</td></tr>
+<tr><th>প্রতিধ্বনির শক্তি</th><td data-l="দুটোই" colspan="2">দুটোই মোটামুটি ০.০০১ থেকে ০.১ বর্গমিটার (−৩০ থেকে −১০ ডিবিএসএম), তাই শুধু রাডার ক্রস-সেকশন দিয়ে আলাদা করা যায় না</td></tr>
+<tr><th>কঠিন ক্ষেত্র</th><td data-l="পাখি">ভেসে চলা বা গ্লাইডিং: কোনো ঝাপটা নেই</td><td data-l="ড্রোন">দূরে ছোট প্লাস্টিকের পাখা, কম পিআরএফ বা নিচু ব্যান্ডের ঘূর্ণায়মান রাডার: ঝলক শব্দে চাপা পড়ে বা ভাঁজ হয়ে যায়</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h2>এখনকার সেটিংয়ের পেছনের হিসাব</h2>
+<ol class="eq" id="eq"></ol>
+</div>
+</section>
+
+<section class="band" style="padding-top:8px;font-size:14px;color:var(--mut)">
+<p style="margin:0 0 6px;color:var(--ink);font-weight:600">সূত্র</p>
+<p style="margin:0 0 8px">ঘটনা: <a href="https://www.thedailystar.net/news/crime-justice/news/nine-indian-drones-violate-bangladesh-airspace-4355386">দ্য ডেইলি স্টার, ৮ ডিসেম্বর ২০২৬</a>; <a href="https://en.prothomalo.com/bangladesh/blj6yzvnor">প্রথম আলো ইংরেজি, হাইকমিশনার তলব</a>; <a href="https://www.dailywaadaa.com/foreign-affairs/2026/12/08/india-denies-operating-uavs-along-bangladesh-border-says-radar-detections-matched-migratory-bird-patterns">ভারতের পররাষ্ট্র মন্ত্রণালয়ের বক্তব্য</a>; <a href="https://www.nst.com.my/world/world/2026/12/1595138/india-denies-sending-drones-bangladesh-says-objects-were-birds">নিউ স্ট্রেইটস টাইমস, পাখি প্রসঙ্গ</a>।</p>
+<p style="margin:0 0 8px">যন্ত্র: <a href="https://electronics.leonardo.com/en/products/rat-31dl">লিওনার্দো, RAT 31DL</a>; <a href="https://en.wikipedia.org/wiki/Ground_Master_400">Ground Master 400 (উইকিপিডিয়া)</a>; <a href="https://www.janes.com/osint-insights/defence-news/bangladesh-air-force-orders-leonardos-kronos-land-radar">জেনস, ক্রোনোস ল্যান্ড ক্রয়াদেশ</a>; <a href="https://www.armyrecognition.com/focus-analysis-conflicts/army/defence-security-industry-technology/leonardo-s-kronos-radar-technology-stands-out-on-the-market">আর্মি রিকগনিশন, ক্রোনোস ব্যান্ড</a>; <a href="https://unb.com.bd/news/tag/153349">ইউএনবি, GM403M ও J350</a>; <a href="https://en.prothomalo.com/bangladesh/6pdj3czywz">প্রথম আলো, বিজিবির ড্রোন ও থার্মাল যন্ত্র</a>।</p>
+<p style="margin:0">বিজ্ঞান: Rahman ও Robertson, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6255807/">Radar micro-Doppler signatures of drones and birds at K-band and W-band</a>, Scientific Reports (২০১৮); Ritchie, Horne ও Peters, <a href="https://discovery.ucl.ac.uk/id/eprint/10139175/7/Ritchie_Bird_Drone%20Chapter%20v13.pdf">Radar UAV and bird signature comparisons with micro-Doppler</a>; <a href="https://arxiv.org/pdf/1911.05926">Compact-range RCS measurements of small drones</a>, arXiv:1911.05926; <a href="https://doi.org/10.37934/armne.16.1.102113">Bird versus micro-UAV micro-Doppler</a> (ডানা ও পাখার দৈর্ঘ্য)।</p>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const BD='০১২৩৪৫৬৭৮৯',bn=x=>String(x).replace(/[0-9]/g,d=>BD[d]).replace(/-/g,'−');
+const TAU=2*Math.PI,C0=299792458,D2R=Math.PI/180,EPS=30*D2R,CE=Math.cos(EPS),SE=Math.sin(EPS);
+const COLS=480,ROWS=256,RING=1<<15,MASK=RING-1,DYN=55;
+const BANDS={L:{f:1.3e9,lab:'L ব্যান্ড (১.৩ গিগাহার্জ)'},S:{f:3.1e9,lab:'S ব্যান্ড (৩.১ গিগাহার্জ)'},C:{f:5.5e9,lab:'C ব্যান্ড (৫.৫ গিগাহার্জ)'},X:{f:10e9,lab:'X ব্যান্ড (১০ গিগাহার্জ)'},K:{f:24e9,lab:'K ব্যান্ড (২৪ গিগাহার্জ)'}};
+const VIEWS={wing:{span:2,rate:1,win:{bird:.024,drone:.02}},blade:{span:.08,rate:.04,win:{bird:.008,drone:.0015}}};
+const FLOCK=[[0,0,0,1,0,0],[.9,-.75,.1,.96,.05,.4],[.9,.75,-.1,1.04,.11,-.3],[1.8,-1.5,.15,.93,.02,.6],[1.8,1.5,-.05,1.07,.17,-.5],[2.7,-2.25,.2,.98,.08,.2],[2.7,2.25,0,1.02,.13,-.2]].map(([x,y,z,m,o,dv])=>({x,y,z,m,o,dv}));
+const ONE=[{x:0,y:0,z:0,m:1,o:0,dv:0}];
+const BIRDS={one:{lab:'হাঁস-আকারের একটি পাখি',f:5,A:40,th0:8,L1:.17,L2:.22,sw:14,v:15,flock:0},
+ flock:{lab:'সাতটি পাখির ঝাঁক',f:5,A:40,th0:8,L1:.17,L2:.22,sw:14,v:15,flock:1},
+ soar:{lab:'ভেসে চলা চিল',f:0,A:0,th0:4,L1:.3,L2:.45,sw:0,v:9,flock:0}};
+const HUB=.125,PR=.12,PR0=.015,HZ=.035,SGN=[1,-1,-1,1],PH0=[.3,1.9,2.6,4.1],HX=[-1,-1,1,1],HY=[-1,1,-1,1];
+const QUAD=fr=>fr.map((f,m)=>({x:HX[m]*HUB,y:HY[m]*HUB,z:HZ,f,s:SGN[m],ph:PH0[m],R:PR,R0:PR0,ax:'z'}));
+const DRONES={hover:{lab:'কোয়াডকপ্টার, এক জায়গায় ভাসছে',v:0,tilt:0,wb:1.2,hub:.25,rot:QUAD([98,104,101,95])},
+ cruise:{lab:'কোয়াডকপ্টার, রাডারের দিকে উড়ছে',v:8,tilt:12,wb:1.2,hub:.25,rot:QUAD([96,99,111,113])},
+ fixed:{lab:'ফিক্সড-উইং ড্রোন, রাডারের দিকে',v:25,tilt:0,wb:1.6,hub:.2,wing:1,rot:[{x:.58,y:0,z:0,f:90,s:1,ph:.4,R:.18,R0:.02,ax:'x'}]}};
+const S={band:'X',view:'wing',bird:'one',drone:'hover',common:false,paused:matchMedia('(prefers-reduced-motion: reduce)').matches};
+let tSim=0,tr=0,fc=0;
+
+const STOPS=[[0,0,0,4],[.13,28,16,68],[.25,79,18,123],[.38,129,37,129],[.5,181,54,122],[.63,229,80,100],[.75,251,135,97],[.88,254,194,135],[1,252,253,191]];
+const LUT=new Uint8Array(768);
+for(let i=0;i<256;i++){const v=i/255;let j=0;while(j<STOPS.length-2&&v>STOPS[j+1][0])j++;const a=STOPS[j],b=STOPS[j+1],f=(v-a[0])/(b[0]-a[0]);for(let k=0;k<3;k++)LUT[3*i+k]=Math.round(a[k+1]+f*(b[k+1]-a[k+1]))}
+const COL={};const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+function readCols(){for(const k of ['ink','mut','rule','ver','cob','pan']){probe.style.color=`var(--${k})`;COL[k]=getComputedStyle(probe).color}}
+readCols();
+const FONT='13px "Noto Sans Bengali",system-ui,sans-serif';
+
+const PLANS={};
+function plan(M){if(PLANS[M])return PLANS[M];const b=Math.log2(M),rev=new Uint32Array(M),cs=new Float64Array(M/2),sn=new Float64Array(M/2);
+ for(let i=0;i<M;i++){let r=0,x=i;for(let j=0;j<b;j++){r=(r<<1)|(x&1);x>>=1}rev[i]=r}
+ for(let i=0;i<M/2;i++){cs[i]=Math.cos(-TAU*i/M);sn[i]=Math.sin(-TAU*i/M)}return PLANS[M]={rev,cs,sn}}
+function fft(re,im,M){const{rev,cs,sn}=plan(M);
+ for(let i=0;i<M;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let size=2;size<=M;size<<=1){const h=size>>1,st=M/size;for(let i=0;i<M;i+=size){for(let j=0,k=0;j<h;j++,k+=st){const a=i+j,b=a+h,xr=re[b]*cs[k]-im[b]*sn[k],xi=re[b]*sn[k]+im[b]*cs[k];re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi}}}}
+
+/* x away from radar (aft), y into the screen (span), z up; radar looks along (CE,0,SE) */
+const rad=(x,z)=>x*CE+z*SE,sm=x=>x*x*(3-2*x);
+const G=new Float64Array(22),D=new Float64Array(63),acc=[0,0];
+function bird(P,t,G){
+ const e=P.f?1:0,ph=TAU*P.f*t,s=Math.sin(ph),c=Math.cos(ph),q=(P.L1+P.L2)/.36;
+ const th=(P.th0+P.A*e*s)*D2R,ps=-P.sw*e*c*D2R,th2=th+.45*P.A*e*Math.sin(ph-.7)*D2R,ps2=1.3*ps,L2=P.L2*(1-.22*e*Math.max(0,c)),zb=-.01*e*c;
+ G[0]=0;G[1]=0;G[2]=zb;G[21]=L2;
+ for(let k=0;k<2;k++){const sd=k?1:-1,o=3+9*k,Sx=-.03*q,Sy=sd*.04*q,Sz=zb+.012*q;
+  let dx=-Math.sin(ps),dy=sd*Math.cos(ps)*Math.cos(th),dz=Math.cos(ps)*Math.sin(th);
+  G[o]=Sx;G[o+1]=Sy;G[o+2]=Sz;G[o+3]=Sx+P.L1*dx;G[o+4]=Sy+P.L1*dy;G[o+5]=Sz+P.L1*dz;
+  dx=-Math.sin(ps2);dy=sd*Math.cos(ps2)*Math.cos(th2);dz=Math.cos(ps2)*Math.sin(th2);
+  G[o+6]=G[o+3]+L2*dx;G[o+7]=G[o+4]+L2*dy;G[o+8]=G[o+5]+L2*dz}}
+function drone(P,t,D){
+ const g=P.tilt*D2R,cg=Math.cos(g),sg=Math.sin(g),bx=P.v?0:.05*Math.sin(TAU*.3*t),bz=.03*Math.sin(TAU*.21*t+1);
+ D[0]=bx;D[1]=0;D[2]=bz;
+ P.rot.forEach((r,m)=>{const Hx=bx+r.x*cg-r.z*sg,Hz=bz+r.x*sg+r.z*cg,a0=r.ph+r.s*TAU*r.f*t;D[3+3*m]=Hx;D[4+3*m]=r.y;D[5+3*m]=Hz;
+  for(let b=0;b<2;b++){const a=a0+b*Math.PI;let vx,vy,vz;if(r.ax==='z'){const ux=Math.cos(a);vx=ux*cg;vy=Math.sin(a);vz=ux*sg}else{vx=0;vy=Math.cos(a);vz=Math.sin(a)}
+   const o=15+6*(2*m+b);D[o]=Hx+r.R0*vx;D[o+1]=r.y+r.R0*vy;D[o+2]=Hz+r.R0*vz;D[o+3]=Hx+r.R*vx;D[o+4]=r.y+r.R*vy;D[o+5]=Hz+r.R*vz}})}
+
+/* echo of a point, and of a straight line scatterer (closed-form integral along the line) */
+function pt(k2,w,r){const p=-k2*r;acc[0]+=w*Math.cos(p);acc[1]+=w*Math.sin(p)}
+function line(k2,w,L,r1,r2){const x=k2*(r2-r1)/2,sc=Math.abs(x)<1e-9?1:Math.sin(x)/x,a=w*L*sc,p=-k2*(r1+r2)/2;acc[0]+=a*Math.cos(p);acc[1]+=a*Math.sin(p)}
+function sampBird(P,k2,t){bird(P,t,G);acc[0]=acc[1]=0;pt(k2,1,rad(G[0],G[2]));
+ for(let k=0;k<2;k++){const o=3+9*k,rS=rad(G[o],G[o+2]),rE=rad(G[o+3],G[o+5]),rT=rad(G[o+6],G[o+8]);line(k2,1.1,P.L1,rS,rE);line(k2,1.1,G[21],rE,rT)}}
+function sampDrone(P,k2,t){drone(P,t,D);acc[0]=acc[1]=0;pt(k2,P.wb,rad(D[0],D[2]));const n=P.rot.length;
+ for(let m=0;m<n;m++)pt(k2,P.hub,rad(D[3+3*m],D[5+3*m]));
+ for(let i=0;i<2*n;i++){const o=15+6*i,r=P.rot[i>>1];line(k2,2.2,r.R-r.R0,rad(D[o],D[o+2]),rad(D[o+3],D[o+5]))}
+ if(P.wing)pt(k2,1.44,rad(D[0]+.02,D[2]))}
+const nz=()=>(Math.random()+Math.random()+Math.random()-1.5)*.008;
+
+function Panel(kind,sc,sp,ro,cp){Object.assign(this,{kind,sc,sp,ro,cp});
+ this.off=document.createElement('canvas');this.off.width=COLS;this.off.height=ROWS;this.oc=this.off.getContext('2d');
+ this.col=this.oc.createImageData(1,ROWS);this.re=new Float64Array(RING);this.im=new Float64Array(RING);this.db=new Float64Array(ROWS)}
+Panel.prototype.reset=function(){
+ const lam=C0/BANDS[S.band].f,V=VIEWS[S.view],isB=this.kind==='bird';this.lam=lam;this.k2=4*Math.PI/lam;
+ this.vmax=isB&&!S.common?25:100;this.fs=4*this.vmax/lam;this.span=V.span;this.T=V.win[this.kind];
+ this.N=Math.max(8,Math.round(this.T*this.fs));let M=ROWS;while(M<this.N)M<<=1;this.M=M;
+ this.fr=new Float64Array(M);this.fi=new Float64Array(M);this.win=new Float64Array(this.N);
+ for(let i=0;i<this.N;i++)this.win[i]=.5-.5*Math.cos(TAU*(i+.5)/this.N);
+ this.P=isB?BIRDS[S.bird]:DRONES[S.drone];this.mem=isB&&this.P.flock?FLOCK:ONE;
+ this.pbs=this.mem.map(mb=>(-this.k2*rad(mb.x,mb.z))%TAU);this.dps=this.mem.map(mb=>this.k2*(this.P.v+mb.dv)*CE/this.fs);
+ this.n=0;this.tc=this.N/this.fs;this.ci=0;this.ref=-1e9;this.re.fill(0);this.im.fill(0);
+ this.oc.fillStyle='rgb(0,0,4)';this.oc.fillRect(0,0,COLS,ROWS)};
+Panel.prototype.gen=function(t){
+ const fs=this.fs,k2=this.k2,P=this.P,isB=this.kind==='bird',mem=this.mem,pbs=this.pbs,dps=this.dps;
+ while(this.n/fs<=t){const ts=this.n/fs;let sr=0,si=0;
+  for(let i=0;i<mem.length;i++){const mb=mem[i];isB?sampBird(P,k2,ts*mb.m+mb.o):sampDrone(P,k2,ts);const c=Math.cos(pbs[i]),s=Math.sin(pbs[i]);sr+=acc[0]*c-acc[1]*s;si+=acc[0]*s+acc[1]*c;pbs[i]=(pbs[i]+dps[i])%TAU}
+  const i=this.n&MASK;this.re[i]=sr+nz();this.im[i]=si+nz();this.n++}};
+Panel.prototype.column=function(){
+ const N=this.N,M=this.M,fr=this.fr,fi=this.fi,db=this.db,px=this.col.data,st=M/ROWS;fr.fill(0);fi.fill(0);
+ for(let i=0;i<N;i++){const j=this.n-N+i;if(j<0)continue;const k=j&MASK;fr[i]=this.re[k]*this.win[i];fi[i]=this.im[k]*this.win[i]}
+ fft(fr,fi,M);let mx=-1e9;
+ for(let r=0;r<ROWS;r++){let p=0;const j1=M-r*st;for(let j=j1-st;j<j1;j++){const k=(j+M/2)%M,q=fr[k]*fr[k]+fi[k]*fi[k];if(q>p)p=q}const d=10*Math.log10(p+1e-30);db[r]=d;if(d>mx)mx=d}
+ this.ref=Math.max(mx,this.ref-.03);
+ for(let r=0;r<ROWS;r++){let v=(db[r]-this.ref+DYN)/DYN;v=v<0?0:v>1?1:v;const c=3*((v*255)|0);px[4*r]=LUT[c];px[4*r+1]=LUT[c+1];px[4*r+2]=LUT[c+2];px[4*r+3]=255}
+ this.oc.putImageData(this.col,this.ci,0);this.ci=(this.ci+1)%COLS};
+Panel.prototype.advance=function(t){const h=this.span/COLS;while(this.tc<=t){this.gen(this.tc);this.column();this.tc+=h}this.gen(t)};
+
+function nice(x){const p=10**Math.floor(Math.log10(x)),m=x/p;return(m<1.5?1:m<2.25?2:m<3.5?2.5:m<7.5?5:10)*p}
+const num=v=>bn(Math.round(v*1000)/1000);
+Panel.prototype.drawSpec=function(){
+ const cv=this.sp,c=cv.ctx,W=cv.W,H=cv.H;if(!W)return;c.clearRect(0,0,W,H);
+ const L=62,R=W<520?14:64,T=12,B=44,pw=W-L-R,ph=H-T-B,vm=this.vmax,y=v=>T+ph*(vm-v)/(2*vm);
+ c.imageSmoothingEnabled=true;const a=COLS-this.ci,w1=pw*a/COLS;
+ c.drawImage(this.off,this.ci,0,a,ROWS,L,T,w1,ph);if(this.ci>0)c.drawImage(this.off,0,0,this.ci,ROWS,L+w1,T,pw-w1,ph);
+ c.font=FONT;c.fillStyle=COL.mut;c.strokeStyle=COL.mut;c.lineWidth=1;c.textBaseline='middle';
+ const vs=nice(2*vm/(ph>200?6:4));c.textAlign='right';
+ for(let i=Math.ceil(-vm/vs-1e-9);i*vs<=vm+1e-9;i++){const v=i*vs,yy=Math.round(y(v))+.5;c.beginPath();c.moveTo(L-5,yy);c.lineTo(L,yy);c.stroke();c.fillText((v>0?'+':'')+num(v),L-8,yy)}
+ if(R>20){const fm=2*vm/this.lam/1e3,fsx=nice(2*fm/5);c.textAlign='left';
+  for(let i=Math.ceil(-fm/fsx-1e-9);i*fsx<=fm+1e-9;i++){const f=i*fsx,yy=Math.round(y(f*1e3*this.lam/2))+.5;c.beginPath();c.moveTo(L+pw,yy);c.lineTo(L+pw+5,yy);c.stroke();c.fillText(num(f),L+pw+8,yy)}
+  c.save();c.translate(W-11,T+ph/2);c.rotate(Math.PI/2);c.textAlign='center';c.fillText('ডপলার (কিলোহার্জ)',0,0);c.restore()}
+ c.save();c.translate(13,T+ph/2);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText('রেডিয়াল বেগ (মি/সে)',0,0);c.restore();
+ const ms=this.span<.5,sp=ms?this.span*1e3:this.span,ts=nice(sp/4);c.textAlign='center';c.textBaseline='top';
+ for(let i=0;i*ts<=sp+1e-9;i++){const x=Math.round(L+pw*(1-i*ts/sp))+.5;c.beginPath();c.moveTo(x,T+ph);c.lineTo(x,T+ph+5);c.stroke();c.fillText(i?num(-i*ts):'এখন',x,T+ph+7)}
+ c.textBaseline='bottom';c.fillText(ms?'সময় (মিলিসেকেন্ড)':'সময় (সেকেন্ড)',L+pw/2,H-2);
+ if(this.kind==='drone'&&!S.common){c.setLineDash([4,4]);c.strokeStyle='rgba(255,255,255,.6)';
+  for(const v of[25,-25]){const yy=Math.round(y(v))+.5;c.beginPath();c.moveTo(L,yy);c.lineTo(L+pw,yy);c.stroke()}c.setLineDash([]);
+  const t='পাখির স্কোপের সীমা ±২৫ মি/সে';c.textAlign='left';c.textBaseline='bottom';c.lineWidth=3;c.strokeStyle='rgba(0,0,4,.85)';c.strokeText(t,L+6,y(25)-3);c.fillStyle='#fff';c.fillText(t,L+6,y(25)-3);c.lineWidth=1}};
+
+const CA=Math.cos(35*D2R),SA=Math.sin(35*D2R),CB=Math.cos(28*D2R),SB=Math.sin(28*D2R);
+const cam=(cx,cy,s)=>(x,y,z)=>[cx+(x*CA+y*SA)*s,cy-(z*CB+(-x*SA+y*CA)*SB)*s];
+function arrowL(c,x1,y,x2){c.beginPath();c.moveTo(x1,y);c.lineTo(x2+6,y);c.stroke();c.beginPath();c.moveTo(x2,y);c.lineTo(x2+8,y-4.5);c.lineTo(x2+8,y+4.5);c.closePath();c.fill()}
+function poly(c,pts){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()}
+function seg(c,p1,p2){c.beginPath();c.moveTo(p1[0],p1[1]);c.lineTo(p2[0],p2[1]);c.stroke()}
+Panel.prototype.drawScene=function(){
+ const cv=this.sc,c=cv.ctx,W=cv.W,H=cv.H;if(!W)return;c.clearRect(0,0,W,H);
+ const isB=this.kind==='bird',colr=isB?COL.cob:COL.ver,gy=H-14,cx=W*.62,cy=H*.5,P=this.P;
+ c.strokeStyle=COL.rule;c.lineWidth=1;seg(c,[0,gy+.5],[W,gy+.5]);
+ const oy=gy-12,d=(oy-cy)/SE,ox=Math.max(30,cx-d*CE),len=Math.hypot(cx-ox,cy-oy),ang=Math.atan2(cy-oy,cx-ox);
+ c.setLineDash([4,5]);c.strokeStyle=COL.mut;seg(c,[ox,oy],[cx,cy]);c.setLineDash([]);c.lineWidth=2;
+ for(let k=0;k<3;k++){const u=(tr*.55+k/3)%1,u2=(tr*.55+k/3+.5)%1;
+  c.globalAlpha=(1-u)*.8;c.strokeStyle=COL.mut;c.beginPath();c.arc(ox,oy,Math.max(1,u*len),ang-.16,ang+.16);c.stroke();
+  c.globalAlpha=(1-u2)*.7;c.strokeStyle=colr;c.beginPath();c.arc(cx,cy,Math.max(1,u2*len),ang+Math.PI-.1,ang+Math.PI+.1);c.stroke()}
+ c.globalAlpha=1;c.lineWidth=1;c.strokeStyle=COL.mut;c.beginPath();c.arc(ox,oy,26,ang,0);c.stroke();
+ c.fillStyle=COL.mut;c.font=FONT;c.textBaseline='middle';c.textAlign='left';c.fillText('৩০°',ox+30,oy-7);
+ c.strokeStyle=COL.ink;c.fillStyle=COL.ink;c.lineWidth=2;seg(c,[ox,oy],[ox,gy]);
+ c.save();c.translate(ox,oy);c.rotate(ang);c.beginPath();c.ellipse(-2,0,4,11,0,0,TAU);c.fill();seg(c,[-2,0],[9,0]);c.restore();
+ c.textAlign='right';c.fillStyle=COL.mut;c.fillText('রাডার',ox-12,oy-2);
+ if(isB)drawBirds(c,P,this.mem,tSim,cx,cy,W,H,colr);else if(P.wing)drawPlane(c,P,tSim,cx,cy,W,H,colr,S.view==='blade');else drawQuad(c,P,tSim,cx,cy,W,H,colr,S.view==='blade');
+ c.fillStyle=COL.ink;c.strokeStyle=COL.ink;c.lineWidth=1.5;c.textAlign='left';c.textBaseline='middle';
+ if(P.v){arrowL(c,W-70,16,W-130);c.fillText(bn(P.v)+' মি/সে',W-62,16)}else{c.textAlign='right';c.fillText('এক জায়গায় ভাসছে',W-14,16)}
+ if(S.view==='blade'){c.textAlign='left';c.fillStyle=COL.mut;c.fillText('২৫ গুণ ধীর',10,16)}};
+
+function drawBird(c,P,t,pr,hs,colr){
+ bird(P,t,G);const zb=G[2],s1=pr(0,0,0),s2=pr(hs,0,0),sc=Math.hypot(s2[0]-s1[0],s2[1]-s1[1])/(hs*CA);
+ const wing=(o,al)=>{const E=[G[o+3],G[o+4],G[o+5]];poly(c,[pr(G[o],G[o+1],G[o+2]),pr(...E),pr(G[o+6],G[o+7],G[o+8]),pr(E[0]+.17*hs,E[1],E[2]),pr(G[o]+.3*hs,G[o+1],G[o+2])]);c.globalAlpha=al;c.fillStyle=colr;c.fill();c.globalAlpha=1};
+ wing(12,.5);c.fillStyle=COL.ink;
+ poly(c,[pr(.2*hs,-.05*hs,zb),pr(.5*hs,-.1*hs,zb),pr(.52*hs,.1*hs,zb),pr(.2*hs,.05*hs,zb)]);c.fill();
+ const b=pr(0,0,zb);c.beginPath();c.ellipse(b[0],b[1],.33*hs*sc,.12*hs*sc,0,0,TAU);c.fill();
+ const h=pr(-.3*hs,0,zb+.05*hs);c.beginPath();c.arc(h[0],h[1],.1*hs*sc,0,TAU);c.fill();
+ poly(c,[[h[0]-.07*hs*sc,h[1]-.04*hs*sc],[h[0]-.2*hs*sc,h[1]+.01*hs*sc],[h[0]-.07*hs*sc,h[1]+.04*hs*sc]]);c.fill();
+ wing(3,1)}
+function drawBirds(c,P,mem,t,cx,cy,W,H,colr){
+ const hs=.04+P.L1+P.L2;
+ if(mem.length===1){drawBird(c,P,t,cam(cx,cy,Math.min(.4*W,.42*H)/hs),hs,colr);return}
+ const pX=m=>m.x*CA+m.y*SA,pY=m=>-(m.z*CB+(-m.x*SA+m.y*CA)*SB),xs=mem.map(pX),ys=mem.map(pY);
+ const x0=Math.min(...xs)-hs,x1=Math.max(...xs)+hs,y0=Math.min(...ys)-hs,y1=Math.max(...ys)+hs,s=Math.min(.62*W/(x1-x0),.66*H/(y1-y0));
+ const ox=cx-(x0+x1)/2*s,oy=cy-(y0+y1)/2*s;
+ [...mem].sort((a,b)=>(-b.x*SA+b.y*CA)-(-a.x*SA+a.y*CA)).forEach(m=>{const p=cam(ox,oy,s)(m.x,m.y,m.z);drawBird(c,P,t*m.m+m.o,cam(p[0],p[1],s),hs,colr)})}
+function blades(c,P,m,pr,s,colr,blade,g){
+ const r=P.rot[m],hx=D[3+3*m],hy=D[4+3*m],hz=D[5+3*m],cg=Math.cos(g),sg=Math.sin(g),ring=[];
+ for(let i=0;i<32;i++){const a=TAU*i/32,u=Math.cos(a)*r.R,v=Math.sin(a)*r.R;ring.push(r.ax==='z'?pr(hx+u*cg,hy+v,hz+u*sg):pr(hx,hy+u,hz+v))}
+ poly(c,ring);c.globalAlpha=blade?.07:.16;c.fillStyle=colr;c.fill();c.globalAlpha=.55;c.strokeStyle=colr;c.lineWidth=1;c.stroke();c.globalAlpha=1;
+ if(blade){const proj=r.ax==='z'?Math.cos(EPS-g):SE;
+  for(let b=0;b<2;b++){const o=15+6*(2*m+b),p1=pr(D[o],D[o+1],D[o+2]),p2=pr(D[o+3],D[o+4],D[o+5]),q=Math.abs(rad(D[o+3]-D[o],D[o+5]-D[o+2]))/((r.R-r.R0)*proj),gl=Math.max(0,1-q/Math.sin(12*D2R));
+   if(gl>0){c.globalAlpha=gl;c.strokeStyle=colr;c.lineWidth=Math.max(5,.02*s);seg(c,p1,p2);c.globalAlpha=1}
+   c.strokeStyle=COL.ink;c.lineWidth=Math.max(2,.012*s);seg(c,p1,p2)}}
+ const h=pr(hx,hy,hz);c.fillStyle=COL.ink;c.beginPath();c.arc(h[0],h[1],Math.max(3,.018*s),0,TAU);c.fill()}
+function drawQuad(c,P,t,cx,cy,W,H,colr,blade){
+ drone(P,t,D);const s=Math.min(.24*W,.75*H)/.3,pr=cam(cx,cy,s),g=P.tilt*D2R,cg=Math.cos(g),sg=Math.sin(g),B=pr(D[0],D[1],D[2]);
+ c.lineCap='round';
+ for(const m of[1,3])blades(c,P,m,pr,s,colr,blade,g);
+ c.strokeStyle=COL.ink;c.lineWidth=Math.max(3,.02*s);for(let m=0;m<4;m++)seg(c,B,pr(D[3+3*m],D[4+3*m],D[5+3*m]));
+ poly(c,[[-.075,-.05],[.075,-.05],[.075,.05],[-.075,.05]].map(([x,y])=>pr(D[0]+x*cg-.045*sg,y,D[2]+x*sg+.045*cg)));c.fillStyle=COL.ink;c.fill();
+ for(const m of[0,2])blades(c,P,m,pr,s,colr,blade,g);c.lineCap='butt'}
+function drawPlane(c,P,t,cx,cy,W,H,colr,blade){
+ drone(P,t,D);const s=Math.min(.26*W,.8*H)/1.05,pr=cam(cx-.1*s,cy+.05*H,s),w=sd=>[pr(-.1,sd*.08,0),pr(-.04,sd*1.05,0),pr(.08,sd*1.05,0),pr(.1,sd*.08,0)];
+ c.fillStyle=COL.ink;c.globalAlpha=.75;poly(c,w(1));c.fill();poly(c,[pr(.42,.03,0),pr(.46,.28,0),pr(.53,.28,0),pr(.53,.03,0)]);c.fill();c.globalAlpha=1;
+ c.strokeStyle=COL.ink;c.lineCap='round';c.lineWidth=Math.max(5,.06*s);seg(c,pr(-.55,0,0),pr(.52,0,0));
+ poly(c,[pr(.4,0,0),pr(.48,0,.2),pr(.54,0,.2),pr(.54,0,0)]);c.fill();
+ poly(c,w(-1));c.fill();poly(c,[pr(.42,-.03,0),pr(.46,-.28,0),pr(.53,-.28,0),pr(.53,-.03,0)]);c.fill();
+ blades(c,P,0,pr,s,colr,blade,0);c.lineCap='butt'}
+
+const fk=hz=>Math.abs(hz)>=1e3?bn((hz/1e3).toFixed(Math.abs(hz)>=1e4?0:1))+' কিলোহার্জ':bn(Math.round(hz))+' হার্জ';
+const f1=v=>bn(v.toFixed(1)),f2=v=>bn(v.toFixed(2)),f0=v=>bn(Math.round(v));
+function birdTip(P){if(!P.f)return 0;let mx=0;const dt=1/(P.f*400),h=1e-4;
+ for(let i=0;i<400;i++){const t=i*dt;bird(P,t,G);const a=[rad(G[9],G[11]),rad(G[18],G[20])];bird(P,t+h,G);mx=Math.max(mx,Math.abs(rad(G[9],G[11])-a[0])/h,Math.abs(rad(G[18],G[20])-a[1])/h)}return mx}
+function info(){
+ const lam=C0/BANDS[S.band].f,Pb=BIRDS[S.bird],Pd=DRONES[S.drone],vbB=Pb.v*CE,vtB=birdTip(Pb),vbD=Pd.v*CE,g=Pd.tilt*D2R,low=S.band==='L'||S.band==='S';
+ const fr=Pd.rot.map(r=>r.f),fbar=fr.reduce((a,b)=>a+b)/fr.length,flashes=fr.reduce((a,b)=>a+2*b,0),blade=S.view==='blade';
+ const vtD=Math.max(...Pd.rot.map(r=>TAU*r.f*r.R*(r.ax==='z'?Math.cos(EPS-g):SE))),r0=Pd.rot[0];
+ PB.ro.innerHTML=`<span><b>${Pb.lab}</b></span><span>দেহ <b>+${f1(vbB)} মি/সে</b></span><span>ডানার ডগা <b>±${f1(vtB)} মি/সে</b> (±${fk(2*vtB/lam)})</span><span>ঝাপটা <b>${Pb.f?'সেকেন্ডে '+bn(Pb.f)+' বার':'নেই'}</b></span>`;
+ PD.ro.innerHTML=`<span><b>${Pd.lab}</b></span><span>দেহ <b>${vbD?'+':''}${f1(vbD)} মি/সে</b></span><span>পাখার ডগা <b>±${f1(vtD)} মি/সে</b> (±${fk(2*vtD/lam)})</span><span>${fr.length>1?'রোটর':'প্রপেলার'} <b>${bn(Math.min(...fr))}${fr.length>1?'–'+bn(Math.max(...fr)):''} হার্জ</b>, সেকেন্ডে ${f0(flashes)}টি ঝলক</span>`;
+ for(const p of[PB,PD]){const dv=p.lam/(2*p.T),isB=p.kind==='bird';let note;
+  if(isB)note=!Pb.f?' ঝাপটা নেই: কেবল দেহরেখা থাকে, এটাই সবচেয়ে কঠিন ক্ষেত্র।':blade?' ৮০ মিলিসেকেন্ডে ডানা প্রায় নড়ে না, তাই পাখি প্রায় স্থির রেখা।':Pb.flock?' সাতটি পাখির ঝাপটা একটু ভিন্ন তালে চলে, তাই ঢেউগুলো মিশে ঝাপসা হয়; তবু বিস্তার কয়েক মি/সে-র মধ্যেই থাকে।':' প্রতিটি ঢেউ একটি ডানার ঝাপটা।';
+  else note=blade?' ছবিতে যে পাখা রাডারের দিকে আড়াআড়ি ঘোরে, সেটি জ্বলে ওঠে; ঠিক তখনই একটি খাড়া ঝলক দেখা যায়।':' লম্বা উইন্ডোতে সেকেন্ডে শত শত ঝলক মিশে ডোরাকাটা ব্যান্ড (হার্ম রেখা) তৈরি করে।';
+  if(low)note+=isB?' এই ব্যান্ডে ডানার ডপলার সরণ রেজোলিউশনের কাছাকাছি বা নিচে, তাই ঢেউ চেনা কঠিন।':' বাস্তবে এত লম্বা তরঙ্গে ছোট পাখার প্রতিফলন সাধারণত আরও দুর্বল; এখানে তা অপরিবর্তিত ধরা হয়েছে।';
+  p.cp.textContent=`পুরো উচ্চতা ±${bn(p.vmax)} মি/সে = ±${fk(2*p.vmax/p.lam)}; + মানে রাডারের দিকে। নমুনা হার ${fk(p.fs)}, উইন্ডো ${num(p.T*1e3)} মিলিসে., রেজোলিউশন প্রায় ${dv<1?f2(dv):f1(dv)} মি/সে।${note}`}
+ const fmax=2*(vtD+vbD)/lam,ratio=vtB?Math.round(vtD/vtB):0;
+ $('#eq').innerHTML=`<li><b>ডপলার সরণ</b><span class="m">f<sub>D</sub> = 2v<sub>r</sub> / λ</span>। ${BANDS[S.band].lab}-এ λ = ${f2(lam*100)} সেমি, তাই প্রতি ১ মি/সে রেডিয়াল বেগে প্রতিধ্বনি সরে ${fk(2/lam)}।</li>
+<li><b>পাখার ডগা</b><span class="m">v<sub>tip</sub> = 2π f<sub>rot</sub> L</span> = 2π × ${f0(fbar)} হার্জ × ${bn(r0.R)} মি ≈ ${f0(TAU*fbar*r0.R)} মি/সে। ৩০° উচ্চতা-কোণ থেকে দৃষ্টিরেখা বরাবর সর্বোচ্চ ±${f0(vtD)} মি/সে, অর্থাৎ ডপলার বিস্তার ±${fk(2*vtD/lam)}।</li>
+<li><b>ডানার ডগা</b>${vtB?`এই পাখির ডানার ডগা দৃষ্টিরেখা বরাবর প্রায় ±${f1(vtB)} মি/সে (±${fk(2*vtB/lam)}) নড়ে: পাখার ব্যান্ডের চেয়ে প্রায় ${bn(ratio)} গুণ সরু, আর সেকেন্ডে ${f0(flashes)} বার নয়, মাত্র ${bn(Pb.f)} বার পুনরাবৃত্ত হয়।`:'ভেসে চলা পাখি ডানা স্থির রাখে, তাই তার বর্ণালিতে কেবল দেহরেখা; ড্রোনের পাখাই তখন একমাত্র চিহ্ন।'}</li>
+<li><b>নমুনা হার (পিআরএফ)</b>পুরো ব্যান্ড ধরতে এখানে ড্রোনের জন্য অন্তত ${fk(2*fmax)} পিআরএফ লাগে (দেহ আর পাখার ডগা মিলিয়ে); কম হলে পাখার ব্যান্ড ভাঁজ হয়ে নিজের ওপর পড়ে (অ্যালিয়াসিং)। পাখির জন্য ${fk(4*(vbB+vtB)/lam)} যথেষ্ট।</li>
+<li><b>উইন্ডোর দৈর্ঘ্য</b><span class="m">Δv ≈ λ / 2T</span>। ১.৫ মিলিসে. উইন্ডোতে রেজোলিউশন মাত্র ${f1(lam/.003)} মি/সে, কিন্তু আলাদা আলাদা ঝলক ধরা পড়ে। ২০ মিলিসে. উইন্ডোতে রেজোলিউশন ${f2(lam/.04)} মি/সে, আর ঝলকগুলো মিশে ২f<sub>rot</sub> ≈ ${fk(2*fbar)} (${f1(fbar*lam)} মি/সে) দূরে দূরে হার্ম (হেলিকপ্টার রোটর মডুলেশন) রেখা হয়।</li>`;
+ const vb=Pb.v;$('#scan').textContent=`ঘূর্ণায়মান নজরদারি রাডার প্রতি পাকে একবার লক্ষ্যবস্তুর ওপর দিয়ে বিম ঘোরায়: মিনিটে ৬ পাকে প্রতি ১০ সেকেন্ডে, ১০ পাকে প্রতি ৬ সেকেন্ডে একবার, আর প্রতিবার দেখে অল্প সময়। দুই দেখার মাঝে ${bn(vb)} মি/সে বেগের পাখি ${f0(vb*6)} থেকে ${f0(vb*10)} মিটার সরে যায়। ডানার ঝাপটা বা পাখার ঘূর্ণন ধরতে যে টানা পর্যবেক্ষণ লাগে, তা সাধারণত মেলে না; তাই এ ধরনের রাডার মূলত গতি, উচ্চতা ও গতিপথ দিয়ে বিচার করে, আইএসপিআরের বিবৃতিতেও সে কথাই আছে। তার ওপর L ব্যান্ডের তরঙ্গদৈর্ঘ্য X ব্যান্ডের প্রায় ${f0(10/1.3)} গুণ, তাই একই ঝাপটা প্রায় তত গুণ ছোট ডপলার সরণ তৈরি করে।`}
+
+const PB=new Panel('bird',$('#scB'),$('#spB'),$('#roB'),$('#cpB')),PD=new Panel('drone',$('#scD'),$('#spD'),$('#roD'),$('#cpD'));
+function drawAll(){PB.drawScene();PD.drawScene();PB.drawSpec();PD.drawSpec()}
+function resetAll(){PB.reset();PD.reset();tSim=VIEWS[S.view].span+.03;PB.advance(tSim);PD.advance(tSim);info();drawAll()}
+function fit(cv){const r=cv.parentElement.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);cv.W=r.width;cv.H=r.height;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);cv.ctx=cv.getContext('2d');cv.ctx.setTransform(dpr,0,0,dpr,0,0)}
+const cvs=[PB.sc,PB.sp,PD.sc,PD.sp];
+const sizer=new ResizeObserver(()=>{cvs.forEach(fit);drawAll()});cvs.forEach(cv=>sizer.observe(cv.parentElement));
+
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.getAttribute('aria-pressed')==='true')return;S[g.dataset.k]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));resetAll()}));
+$('#common').addEventListener('change',e=>{S.common=e.target.checked;resetAll()});
+const play=$('#play');const setPlay=()=>{play.textContent=S.paused?'চালান':'থামান';play.setAttribute('aria-pressed',String(S.paused))};
+play.addEventListener('click',()=>{S.paused=!S.paused;setPlay()});setPlay();
+
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!S.paused){tr+=dt;tSim+=dt*VIEWS[S.view].rate;PB.advance(tSim);PD.advance(tSim)}
+ if(++fc%30===0)readCols();drawAll();requestAnimationFrame(frame)}
+resetAll();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
